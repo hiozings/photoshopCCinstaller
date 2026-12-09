@@ -6,9 +6,9 @@
 ![wine version](https://img.shields.io/badge/wine-%E2%96%B25.22-red) ![Tested on arch](https://img.shields.io/badge/Tested%20on-Archlinux-brightgreen) ![GitHub stars](https://img.shields.io/github/stars/Gictorbit/photoshopCClinux) ![rep size](https://img.shields.io/github/repo-size/gictorbit/photoshopCClinux) ![bash](https://img.shields.io/badge/bash-5.0-yellowgreen)
 </div>
 
-# Photoshop CC v19 installer for Linux
-This bash script helps you to install Photoshop CC version 19 on your Linux machine using wine behind the scene
-and sets some necessary components up for the best performance
+# Photoshop CC v19 installer for Linux & Windows
+This repository helps you install Photoshop CC version 19 on **Linux** (using Wine) or natively on **Windows** (no Wine required),
+and sets up necessary components and shortcuts automatically.
 
 ## :rocket: Features
 * downloads necessary components and installs them (`vcrun`, `atmlib`, `msxml`...)
@@ -18,7 +18,7 @@ and sets some necessary components up for the best performance
 * supports graphic cards like (`intel`, `Nvidia`)
 * saves the downloaded files in your cache directory
 * It's free and you will not need any license key
-* works on any Linux distribution
+* works on any Linux distribution and 64-bit Windows (PowerShell / CMD / Git Bash)
 
 ## :warning: Requirements
 1- use a 64bit edition of your distro
@@ -42,6 +42,44 @@ also you can install photoshop in diffrent directory
 4- make sure you have an internet connection and about 1.5 Gib traffic to download photoshop and its components
 
 ## :computer: Installation
+
+### Windows (Native)
+
+On 64-bit Windows 10/11, Photoshop CC v19 installs natively without Wine.
+
+1. Clone or download this repository:
+```powershell
+git clone https://github.com/Gictorbit/photoshopCClinux.git
+cd photoshopCClinux
+```
+
+2. Run the interactive installer using **any** of the following methods:
+   - **Double-click** `setup.bat` in File Explorer
+   - **PowerShell**:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\setup.ps1
+     ```
+   - **Git Bash / MSYS2**:
+     ```bash
+     ./setup.sh
+     ```
+
+3. You can also run the Windows installer script directly with custom data (`-d` / `-InstallDir`) and cache (`-c` / `-CacheDir`) directories:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\windows\PhotoshopSetup.ps1 -d D:\photoshop -c D:\cache
+```
+Or from Git Bash:
+```bash
+./scripts/PhotoshopSetup.sh -d /d/photoshop -c /d/cache
+```
+
+> **NOTE (Windows):**
+> - Windows 10 (1803+) or Windows 11 includes `tar.exe` and `curl.exe` built-in. On older Windows versions, install [7-Zip](https://www.7-zip.org/) or Git for Windows.
+> - During the Photoshop installer GUI, keep the default Destination Folder (`%USERPROFILE%\PhotoshopSE`) or enter your chosen folder when prompted by the script.
+> - Desktop and Start Menu shortcuts (`Photoshop CC`) are created automatically.
+> - To install Adobe Camera Raw v12 or uninstall Photoshop CC on Windows, choose the corresponding option in `setup.bat` / `setup.ps1` / `setup.sh`, or run `.\scripts\windows\CameraRawInstaller.ps1` / `.\scripts\windows\Uninstaller.ps1`.
+
+### Linux (Wine)
 
 the installer scripts use a virtual drive of wine and makes a new `winprefix` for photoshop
 

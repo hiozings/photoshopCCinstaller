@@ -1,55 +1,79 @@
 #!/usr/bin/env bash
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/scripts/sharedFuncs.sh"
+
+EXTRA_ARGS=("$@")
+
 function main() {
-    
     #print banner
     banner
 
     #read inputs
     read_input
-    let answer=$?
+    local answer=$?
 
     case "$answer" in
 
-    1)  
+    1)
         echo "run photoshop CC Installation..."
-        echo -n "using winetricks for component installation..."
-        run_script "scripts/PhotoshopSetup.sh" "PhotoshopSetup.sh"
+        if is_windows; then
+            echo -n "running native Windows installer..."
+        else
+            echo -n "using winetricks for component installation..."
+        fi
+        run_script "scripts/PhotoshopSetup.sh" "PhotoshopSetup.sh" "${EXTRA_ARGS[@]}"
         ;;
-    2)  
+    2)
         echo -n "run adobe camera Raw installer"
         run_script "scripts/cameraRawInstaller.sh" "cameraRawInstaller.sh"
         ;;
-    3)  
-        echo "run winecfg..."
-        echo -n "open virtualdrive configuration..."
-        run_script "scripts/winecfg.sh" "winecfg.sh"
+    3)
+        if is_windows; then
+            echo "launch photoshop CC..."
+            launch_windows_photoshop
+        else
+            echo "run winecfg..."
+            echo -n "open virtualdrive configuration..."
+            run_script "scripts/winecfg.sh" "winecfg.sh"
+        fi
         ;;
-    4)  
+    4)
         echo -n "uninstall photoshop CC ..."
         run_script "scripts/uninstaller.sh" "uninstaller.sh"
         ;;
-    5)  
+    5)
         echo "exit setup..."
         exitScript
         ;;
     esac
 }
 
-#argumaents 1=script_path 2=script_name 
-function run_script() {
-    local script_path=$1
-    local script_name=$2
+function launch_windows_photoshop() {
+    load_paths
+    local ps_exe="$PS_INSTALL_DIR/Photoshop.exe"
+    if [[ -f "$ps_exe" ]]; then
+        echo "Launching $ps_exe ..."
+        "$ps_exe" &
+    else
+        error2 "Photoshop.exe not found at $ps_exe. Please install Photoshop CC first."
+    fi
+}
 
-    wait_second 5
+#arguments: 1=script_path 2=script_name [extra args...]
+function run_script() {
+    local script_path="$SCRIPT_DIR/$1"
+    local script_name="$2"
+    shift 2
+
+    wait_second 3
     if [ -f "$script_path" ];then
         echo "$script_path Found..."
-        chmod +x "$script_path"
+        chmod +x "$script_path" 2>/dev/null || true
     else
-        error "$script_name not Found..."    
+        error2 "$script_name not Found..."
     fi
-    cd "./scripts/" && bash $script_name
-    unset script_path
+    (cd "$SCRIPT_DIR/scripts" && bash "$script_name" "$@")
 }
 
 function wait_second() {
@@ -62,14 +86,14 @@ function wait_second() {
 
 function read_input() {
     while true ;do
-        read -p "[choose an option]$ " choose
-        if [[ "$choose" =~ (^[1-5]$) ]];then
+        read -r -p "[choose an option]$ " choose
+        if [[ "$choose" =~ ^[1-5]$ ]];then
             break
         fi
-        warning "choose a number between 1 to 5"
+        warning2 "choose a number between 1 to 5"
     done
 
-    return $choose
+    return "$choose"
 }
 
 function exitScript() {
@@ -77,24 +101,35 @@ function exitScript() {
 }
 
 function banner() {
-    local banner_path="$PWD/images/banner"
-    if [ -f $banner_path ];then 
+    if is_windows; then
+        clear 2>/dev/null || true
+        cat <<'EOF'
+
+  +========================================================================+
+  |                  Photoshop CC v19 Installer (Windows)                  |
+  +========================================================================+
+  |                                                                        |
+  |    1 - Install Photoshop CC v19                                        |
+  |    2 - Install Adobe Camera Raw v12                                    |
+  |    3 - Launch Photoshop CC                                             |
+  |    4 - Uninstall Photoshop CC                                          |
+  |    5 - Exit                                                            |
+  |                                                                        |
+  +========================================================================+
+
+EOF
+        return 0
+    fi
+
+    local banner_path="$SCRIPT_DIR/images/banner"
+    if [ -f "$banner_path" ];then
         clear && echo ""
-        cat $banner_path
+        cat "$banner_path"
         echo ""
     else
-        error "banner not Found..."
+        error2 "banner not Found..."
     fi
     unset banner_path
-}
-
-function error() {
-    echo -e "\033[1;31merror:\e[0m $@"
-    exit 1
-}
-
-function warning() {
-    echo -e "\033[1;33mWarning:\e[0m $@"
 }
 
 main

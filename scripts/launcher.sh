@@ -4,14 +4,16 @@ if [ $# -ne 0 ];then
     exit 1
 fi
 
-notify-send "Photoshop CC" "Photoshop CC launched." -i "photoshopicon"
+if command -v notify-send &>/dev/null; then
+    notify-send "Photoshop CC" "Photoshop CC launched." -i "photoshopicon" 2>/dev/null || true
+fi
 
 SCR_PATH="pspath"
 CACHE_PATH="pscache"
 
 RESOURCES_PATH="$SCR_PATH/resources"
 WINE_PREFIX="$SCR_PATH/prefix"
- 
+
 
 export WINEPREFIX="$WINE_PREFIX"
 
